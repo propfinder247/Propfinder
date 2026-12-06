@@ -1,0 +1,125 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+}
+
+model Location {
+  slug String @id
+  name String
+  parent String?
+  active Boolean @default(true)
+  upcoming Boolean @default(false)
+  image String?
+  team String
+  phone String?
+  whatsapp String?
+  address String?
+  projects Project[]
+  leads Lead[]
+}
+
+model Project {
+  slug String @id
+  name String
+  locationSlug String
+  location Location @relation(fields: [locationSlug], references: [slug])
+  developer String
+  locality String?
+  type String?
+  bhk String?
+  price Int?
+  size String?
+  status String?
+  rera String?
+  image String?
+  demo Boolean @default(false)
+  published Boolean @default(false)
+  featured Boolean @default(false)
+  details Json @default("{}")
+  createdAt DateTime @default(now())
+  leads Lead[]
+  @@index([locationSlug, published])
+}
+
+model Content {
+  id String @id @default(cuid())
+  kind String
+  title String
+  published Boolean @default(false)
+  data Json @default("{}")
+  @@index([kind, published])
+}
+
+enum Role {
+  SUPER_ADMIN
+  MARKETING
+  BRANCH_MANAGER
+  SALES
+}
+
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  passwordHash String
+  role Role
+  team String?
+  active Boolean @default(true)
+  sessions Session[]
+}
+
+model Session {
+  tokenHash String @id
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+}
+
+model Lead {
+  id String @id @default(cuid())
+  name String
+  phone String
+  email String?
+  locationSlug String
+  location Location @relation(fields: [locationSlug], references: [slug])
+  projectSlug String?
+  project Project? @relation(fields: [projectSlug], references: [slug], onDelete: SetNull)
+  projectName String?
+  budget String?
+  intent String
+  source String?
+  attribution Json
+  team String
+  status String @default("New Lead")
+  consentAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  dedupeKey String @unique
+  history LeadHistory[]
+  @@index([team, createdAt])
+}
+
+model LeadHistory {
+  id String @id @default(cuid())
+  leadId String
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  actor String
+  status String
+  team String
+  remark String?
+  createdAt DateTime @default(now())
+}
+
+model RateLimit {
+  key String @id
+  count Int @default(1)
+  expiresAt DateTime
+}
+
+model Media {
+  id String @id @default(cuid())
+  name String
+  mime String
+  bytes Bytes
+  createdAt DateTime @default(now())
+}

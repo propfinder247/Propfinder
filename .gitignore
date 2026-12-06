@@ -1,2 +1,8 @@
 .site-tools/
 .vscode/
+node_modules/
+.next/
+.env*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo
