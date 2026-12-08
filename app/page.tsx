@@ -56,33 +56,79 @@ export default async function Home() {
           url: process.env.SITE_URL ?? "http://localhost:3000",
         }}
       />
-      <section className="hero">
-        <Image
-          className="hero-image"
-          src="/images/hero-gold.webp"
-          alt=""
-          fill
-          fetchPriority="high"
-          loading="eager"
-          sizes="100vw"
-        />
+      <section className="hero" aria-labelledby="home-title">
         <div className="shell hero-inner">
           <div className="hero-copy">
-            <p className="eyebrow">Real estate advisory</p>
-            <h1>
-              Find Your Dream Home. <span>Invest in Your Future.</span>
-            </h1>
+            <h1 id="home-title">Find a place <em>worth coming home to.</em></h1>
             <p className="hero-description">
-              Discover premium apartments, villas and plots across India’s
-              leading cities with PropFinder.
+              Discover apartments, villas and plots across India’s leading cities.
+              Tell us where you’d like to buy and find properties that fit.
             </p>
           </div>
-          <HeroSearch locations={locations} />
+          <div className="hero-showcase">
+            <div className="hero-photo">
+              <Image
+                className="hero-image"
+                src="/images/hero-gold.webp"
+                alt=""
+                fill
+                fetchPriority="high"
+                loading="eager"
+                sizes="(max-width: 800px) calc(100vw - 32px), (max-width: 1424px) 68vw, 940px"
+              />
+            </div>
+            <div className="hero-search-panel">
+              <h2>Find a property</h2>
+              <HeroSearch locations={locations} />
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="home-discovery" aria-label="Property types">
+        <div className="shell">
+          <div className="type-grid">
+            {types.map((type, index) => {
+              const Icon = icons[index];
+              return (
+                <PropertyLink key={type} places={locations} category={type}>
+                  <Icon size={26} strokeWidth={1.5} />
+                  <span>
+                    {
+                      [
+                        "Apartments",
+                        "Villas",
+                        "Plots",
+                        "Commercial Properties",
+                        "Luxury Properties",
+                      ][index]
+                    }
+                  </span>
+                  <ArrowUpRight size={16} />
+                </PropertyLink>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+            <section className="tint home-featured" id="featured">
+        <div className="shell section">
+          <SectionHead
+            title="Featured right now"
+            href="/properties"
+            action="View all projects"
+          />
+          {featured.length ? (
+            <ProjectGrid locations={locations} projects={featured} />
+          ) : (
+            <p className="empty-inline">
+              No featured projects are currently published.
+            </p>
+          )}
         </div>
       </section>
       <section className="shell section" id="locations">
         <SectionHead
-          title="Explore Properties by Location"
+          title="Browse by city"
           href="/properties"
           action="Browse all properties"
         />
@@ -108,22 +154,6 @@ export default async function Home() {
             ))}
         </div>
       </section>
-      <section className="tint">
-        <div className="shell section">
-          <SectionHead
-            title="Featured Projects"
-            href="/properties"
-            action="View all projects"
-          />
-          {featured.length ? (
-            <ProjectGrid locations={locations} projects={featured} />
-          ) : (
-            <p className="empty-inline">
-              No featured projects are currently published.
-            </p>
-          )}
-        </div>
-      </section>
       <section className="shell section">
         <SectionHead
           title="New Launches and Upcoming Projects"
@@ -138,34 +168,7 @@ export default async function Home() {
           </p>
         )}
       </section>
-      <section className="tint">
-        <div className="shell section">
-          <SectionHead title="Explore by Property Type" />
-          <div className="type-grid">
-            {types.map((type, index) => {
-              const Icon = icons[index];
-              return (
-                <PropertyLink key={type} places={locations} category={type}>
-                  <Icon size={26} strokeWidth={1.5} />
-                  <span>
-                    {
-                      [
-                        "Apartments",
-                        "Villas",
-                        "Plots",
-                        "Commercial Properties",
-                        "Luxury Properties",
-                      ][index]
-                    }
-                  </span>
-                  <ArrowUpRight size={16} />
-                </PropertyLink>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-      <section className="shell section">
+<section className="shell section">
         <SectionHead title="Exclusive Offers" href="/offers" />
         <ContentCards kind="Exclusive Offers" limit={3} />
       </section>
