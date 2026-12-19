@@ -1,7 +1,10 @@
+import { branches } from "./google-reviews";
+import { Landmark } from "./landmark";
 import Image from "next/image";
 import Link from "next/link";
+import type { LinkProps } from "next/link";
 import {
-  ArrowUpRight,
+  ArrowUpRight, ArrowUp, Phone, Mail, Headset, Map, Gem, Building,
   Building2,
   ChevronDown,
   Compass,
@@ -19,6 +22,7 @@ import {
   Consent,
   Favourite,
   LocationSelect,
+  MobileCall,
   MobileContact,
   NavigationMenu,
   PropertyLink,
@@ -26,6 +30,7 @@ import {
 } from "./client";
 import { companyEmail, companyPhone, getCompanyContact } from "./contact-links";
 import { PhotoCredits } from "./photo-credits";
+import { ThemeToggle, type Theme } from "./theme-toggle";
 
 export function Brand() {
   return (
@@ -40,8 +45,9 @@ export function Brand() {
     </Link>
   );
 }
-export async function Header() {
+export async function Header({ theme }: { theme: Theme }) {
   const locations = await visibleLocations();
+  const propertyIcons = [Building2, House, Map, Building, Gem];
   const navigation = (
     <>
       <Link href="/">Home</Link>
@@ -60,6 +66,7 @@ export async function Header() {
               key={place.slug}
               href={locationPath(place)}
             >
+              <MapPin size={16} aria-hidden />
               {place.name}
               {place.upcoming && <small>Coming Soon</small>}
             </Link>
@@ -70,23 +77,26 @@ export async function Header() {
         className="dropdown"
         label={
           <>
-            Properties <ChevronDown size={13} />
+            Explore Properties <ChevronDown size={13} />
           </>
         }
       >
         <div>
-          <PropertyLink places={locations}>All Properties</PropertyLink>
-          {types.map((type) => (
-            <PropertyLink key={type} places={locations} category={type}>
-              {type}
-            </PropertyLink>
-          ))}
+          <PropertyLink places={locations}><Search size={16}/>All Properties</PropertyLink>
+          {types.map((type, index) => {
+            const Icon = propertyIcons[index];
+            return (
+              <PropertyLink key={type} places={locations} category={type}>
+                <Icon size={16} aria-hidden/>{type}
+              </PropertyLink>
+            );
+          })}
         </div>
       </NavigationMenu>
-      <Link href="/new-launches">New Launches</Link>
-      <Link href="/offers">Exclusive Offers</Link>
+      
+      
       <Link href="/about-us">About Us</Link>
-      <Link href="/blogs">Insights</Link>
+      <Link href="/#services">Our Services</Link><Link href="/blogs">Blogs</Link>
       <Link href="/contact-us">Contact Us</Link>
     </>
   );
@@ -98,9 +108,14 @@ export async function Header() {
           {navigation}
         </nav>
         <div className="nav-actions">
-          <LocationSelect locations={locations} />
+          <div className="header-city">
+            <MapPin size={17} aria-hidden />
+            <LocationSelect locations={locations} />
+            <ChevronDown size={14} aria-hidden />
+          </div>
+          <ThemeToggle initialTheme={theme} />
           <Link className="button small desktop-cta" href="/contact-us#enquiry">
-            Enquire Now
+            <Headset size={18} aria-hidden /> Get Expert Advice
           </Link>
         </div>
         <NavigationMenu
@@ -112,7 +127,12 @@ export async function Header() {
             </>
           }
         >
-          <nav aria-label="Mobile primary">{navigation}</nav>
+          <nav aria-label="Mobile primary">
+            {navigation}
+            <Link className="menu-advice" href="/contact-us#enquiry">
+              <Headset size={18} aria-hidden/> Get Expert Advice
+            </Link>
+          </nav>
         </NavigationMenu>
       </div>
     </header>
@@ -128,7 +148,7 @@ export function SectionHead({
   kicker?: string;
   title: string;
   text?: string;
-  href?: string;
+  href?: LinkProps["href"];
   action?: string;
 }) {
   return (
@@ -153,30 +173,15 @@ export function LocationCard({
   place: Location;
   count: number;
 }) {
-  const image = safeUrl(place.image);
   return (
-    <Link href={locationPath(place)} className="location-card">
-      {image && (
-        <Image
-          src={image}
-          alt=""
-          fill
-          unoptimized={!image.startsWith("/images/")}
-          sizes="(max-width: 750px) 50vw, (max-width: 1279px) 33vw, 17vw"
-        />
+    <Link href={locationPath(place)} className="market-card">
+      <Landmark slug={place.slug} />
+      <h3>{place.name}</h3>
+      {place.upcoming ? (
+        <span className="market-soon">Coming Soon</span>
+      ) : (
+        <span>{count ? count + (count === 1 ? " project" : " projects") : "View location"} <ArrowUpRight size={15}/></span>
       )}
-      {place.upcoming && <span className="coming">Coming Soon</span>}
-      <div className="city-caption">
-        <h3>{place.name}</h3>
-        <p>
-          {place.upcoming
-            ? "Register interest"
-            : `${count} ${count === 1 ? "project" : "projects"} · Explore`}
-        </p>
-      </div>
-      <span className="city-arrow">
-        <ArrowUpRight size={18} />
-      </span>
     </Link>
   );
 }
@@ -252,7 +257,7 @@ export function ProjectCard({
         <p className="price">
           {project.price != null
             ? money(project.price) + " onwards"
-            : "Pricing unavailable"}
+            : "Price on request"}
         </p>
         <div className="project-actions">
           <Link href={href} className="button small outline">
@@ -312,52 +317,60 @@ export async function Footer() {
     ([label, url]) => (safeUrl(url) ? [[label, safeUrl(url)!]] : []),
   );
   return (
-    <footer className="footer">
+    <footer className="footer" id="footer">
       <div className="shell">
         <div className="footer-grid">
-          <div>
+          <div className="footer-identity">
             <Brand />
-            <p>
-              Real estate advisory for homebuyers and investors across India’s
-              leading cities.
-            </p>
-            <div className="social">
-              {socials.map(([label, url]) => (
-                <a key={label} href={url}>
-                  {label}
-                </a>
-              ))}
-            </div>
+            <p>Your strategic partner in real estate journeys.</p>
+            <TrackedLink href={"tel:" + companyPhone} event="call_click">
+              <Phone size={17}/> {companyPhone.replace(/^([+]91)([0-9]{5})([0-9]{5})$/, "$1 $2 $3")}
+            </TrackedLink>
+            <TrackedLink href={"mailto:" + companyEmail} event="email_click">
+              <Mail size={17}/> {companyEmail}
+            </TrackedLink>
+            {socials.length > 0 && (
+              <div className="social">
+                {socials.map(([label, url]) => (
+                  <a key={label} href={url}>{label}<ArrowUpRight size={14}/></a>
+                ))}
+              </div>
+            )}
           </div>
-          <div>
+          <nav aria-label="Company">
             <h3>PropFinder</h3>
-            <Link href="/about-us">About Us</Link>
-            <Link href="/new-launches">New Launches</Link>
-            <Link href="/offers">Exclusive Offers</Link>
-            <Link href="/blogs">Insights</Link>
-            <Link href="/contact-us">Contact Us</Link>
-          </div>
-          <div>
+            <Link href="/about-us">About us</Link>
+            <Link href="/#services">Our services</Link>
+            <Link href="/#reviews">Google reviews</Link>
+            <Link href="/#faq">FAQs</Link>
+            <Link href="/blogs">Blogs</Link>
+            <Link href="/contact-us">Contact us</Link>
+          </nav>
+          <nav aria-label="Property types">
             <h3>Properties</h3>
-            {types.map((type) => (
+            {types.map((type, index) => (
               <Link key={type} href={"/properties?type=" + type}>
-                {type}
+                {["Apartments", "Villas", "Plots", "Commercial", "Luxury homes"][index]}
               </Link>
             ))}
-          </div>
-          <div>
+            <Link href="/new-launches">New launches</Link>
+          </nav>
+          <nav className="footer-markets" aria-label="Property locations">
             <h3>Locations</h3>
-            {locations
-              .filter((place) => !place.parent)
-              .map((place) => (
-                <Link key={place.slug} href={locationPath(place)}>
-                  {place.name}
-                  {place.upcoming ? " · Coming Soon" : ""}
-                </Link>
-              ))}
-          </div>
-          <div>
-            <h3>Branch contacts</h3>
+            {locations.filter(place => !place.parent).map(place => (
+              <Link key={place.slug} href={locationPath(place)}>
+                {place.name}
+                {place.upcoming && <small>Coming soon</small>}
+              </Link>
+            ))}
+          </nav>
+          <div className="footer-offices">
+            <h3>Our offices</h3>
+            {branches.map(branch => (
+              <a key={branch.id} href={branch.url} target="_blank" rel="noopener noreferrer">
+                <MapPin size={17}/>{branch.city}<ArrowUpRight size={15}/>
+              </a>
+            ))}
             {locations
               .filter((place) => place.address || place.phone || place.whatsapp)
               .map((place) => (
@@ -379,14 +392,17 @@ export async function Footer() {
                   )}
                 </div>
               ))}
-            <Link href="/contact-us#enquiry">Speak to an advisor</Link>
+            <Link className="footer-cta" href="/contact-us#enquiry">Talk to an advisor <ArrowUpRight size={16}/></Link>
           </div>
         </div>
-        <p className="footer-disclaimer">
+        <div className="footer-note">
+          <p className="footer-disclaimer">
           Project information is indicative and subject to verification with the
           developer. Demonstration listings do not represent offers or current
           availability.
         </p>
+          <a className="footer-up" href="#main" aria-label="Back to top"><ArrowUp size={20}/></a>
+        </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} PropFinder</span>
           <Link href="/privacy-policy">Privacy Policy</Link>
@@ -425,8 +441,8 @@ export async function MobileBar({
           </Link>
         </>
       )}
+      <MobileCall phone={place?.phone ?? companyPhone} />
       <MobileContact
-        phone={place?.phone ?? companyPhone}
         whatsapp={whatsapp ?? contact.whatsapp}
         email={companyEmail}
         instagram={contact.instagram}

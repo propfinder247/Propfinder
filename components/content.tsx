@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Building2, MapPin } from "lucide-react";
+import { ArrowUpRight, Building2, MapPin, CalendarDays, Headset, House, MessagesSquare } from "lucide-react";
 import {
   visibleLocations,
   content,
@@ -157,15 +157,21 @@ export async function QuickEnquiry() {
   return (
     <section className="enquiry-section" id="enquiry">
       <div className="shell enquiry-layout">
-        <div>
-          <p className="eyebrow">Talk to an advisor</p>
-          <h2>Let’s find the right property for you.</h2>
-          <p>
-            Tell us where you want to buy and what you’re looking for. The team
-            for your preferred location will follow up.
-          </p>
+        <div className="advisor-copy">
+          <p className="advisor-label">Talk to an advisor</p>
+          <h2>Let’s find the right <em>property for you.</em></h2>
+          <p>Share your preferred location and budget. A local advisor will contact you to discuss your plans.</p>
+          <ul>
+            <li><House aria-hidden/> A shortlist tailored to your budget</li>
+            <li><MessagesSquare aria-hidden/> Answers about pricing and availability</li>
+            <li><CalendarDays aria-hidden/> Help planning your site visits</li>
+          </ul>
         </div>
         <div className="form-panel">
+          <div className="advisor-heading">
+            <span><Headset aria-hidden/></span>
+            <h3>Request a callback</h3>
+          </div>
           <Enquiry locations={locations} />
         </div>
       </div>

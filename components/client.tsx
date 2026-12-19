@@ -6,10 +6,11 @@ import Link from "next/link";
 import { contactIcons } from "./contact-icons";
 import {
   ArrowUpRight,
-  Compass,
+  Compass, MapPin, Building2, IndianRupee, BedDouble, Mail, UserRound,
   Heart,
   House,
   MessageCircle,
+  Phone,
   Search,
 } from "lucide-react";
 import {
@@ -158,14 +159,14 @@ export function LocationSelect({ locations }: { locations: Place[] }) {
   );
 }
 
-export function HeroSearch({ locations }: { locations: Place[] }) {
+export function HeroSearch({ locations, configurations }: { locations: Place[]; configurations: string[] }) {
   const router = useRouter();
   const preferred = usePreferredLocation();
   const [choice, setChoice] = useState<{ slug: string; preferred: string }>();
   const selected = choice?.preferred === preferred ? choice.slug : preferred;
   return (
     <form
-      className="hero-search"
+      className="finder"
       aria-label="Search properties"
       onSubmit={(event) => {
         event.preventDefault();
@@ -174,7 +175,7 @@ export function HeroSearch({ locations }: { locations: Place[] }) {
           (item) => item.slug === form.get("location"),
         );
         const query = new URLSearchParams();
-        for (const key of ["type", "budget"]) {
+        for (const key of ["type", "budget", "bhk"]) {
           const value = form.get(key);
           if (typeof value === "string" && value) query.set(key, value);
         }
@@ -186,7 +187,7 @@ export function HeroSearch({ locations }: { locations: Place[] }) {
       }}
     >
       <label>
-        Location
+        <span><MapPin/> Location</span>
         <select
           name="location"
           value={
@@ -205,7 +206,7 @@ export function HeroSearch({ locations }: { locations: Place[] }) {
         </select>
       </label>
       <label>
-        Property type
+        <span><Building2/> Property Type</span>
         <select name="type">
           <option value="">Any type</option>
           {types.map((type) => (
@@ -214,7 +215,7 @@ export function HeroSearch({ locations }: { locations: Place[] }) {
         </select>
       </label>
       <label>
-        Budget
+        <span><IndianRupee/> Budget Range</span>
         <select name="budget">
           <option value="">Any budget</option>
           {budgets.map((budget) => (
@@ -224,6 +225,7 @@ export function HeroSearch({ locations }: { locations: Place[] }) {
           ))}
         </select>
       </label>
+      <label><span><BedDouble/> Configuration</span><select name="bhk"><option value="">Any BHK</option>{(configurations.length ? configurations : ["1 BHK","2 BHK","3 BHK","4 BHK"]).map(value=><option key={value}>{value}</option>)}</select></label>
       <button type="submit" className="button">
         <Search size={18} />
         Search Properties
@@ -353,18 +355,18 @@ export function Enquiry({
       }}
     >
       <label>
-        Full name
+        <span className="field-title"><UserRound aria-hidden/> Full name</span>
         <input
           name="name"
           autoComplete="name"
           required
           minLength={2}
           maxLength={100}
-          placeholder="Your name"
+          placeholder="Enter your full name"
         />
       </label>
       <label>
-        Mobile number
+        <span className="field-title"><Phone aria-hidden/> Mobile number</span>
         <input
           name="phone"
           type="tel"
@@ -380,7 +382,7 @@ export function Enquiry({
         </span>
       </label>
       <label>
-        Preferred location
+        <span className="field-title"><MapPin aria-hidden/> Preferred location</span>
         <select
           name="location"
           required
@@ -400,7 +402,7 @@ export function Enquiry({
       </label>
       {location && <input type="hidden" name="location" value={location} />}
       <label>
-        Budget
+        <span className="field-title"><IndianRupee aria-hidden/> Budget</span>
         <select name="budget">
           <option value="">Any budget</option>
           {budgets.map((budget) => (
@@ -411,8 +413,8 @@ export function Enquiry({
         </select>
       </label>
       <label className="full">
-        <span>
-          Email <span className="muted">(optional)</span>
+        <span className="field-title">
+          <Mail aria-hidden/> Email <span className="muted">(optional)</span>
         </span>
         <input
           name="email"
@@ -494,6 +496,7 @@ export function GlobalMobileBar({
     branches.find((item) => item.slug === defaultBranch);
   const whatsapp = whatsappLink(branch?.whatsapp, branch?.name ?? "");
   const phone = branch?.phone ?? fallbackPhone;
+  const chat = whatsapp ?? contact.whatsapp;
   return (
     <div className="global-mobile">
       <nav className="mobile-bar" aria-label="Quick actions">
@@ -503,13 +506,10 @@ export function GlobalMobileBar({
         </Link>
         <PropertyLink places={branches}>
           <Search size={19} />
-          Explore
+          Search
         </PropertyLink>
-        <MobileContact
-          {...contact}
-          phone={phone}
-          whatsapp={whatsapp ?? contact.whatsapp}
-        />
+        <MobileCall phone={phone} />
+        {chat ? <TrackedLink href={chat} event="whatsapp_click"><MessageCircle size={19}/>WhatsApp</TrackedLink> : <MobileContact {...contact} />}
         <Link href="/contact-us#enquiry">
           <Compass size={19} />
           Enquire
@@ -643,13 +643,20 @@ function readAttribution() {
   }
 }
 
+export function MobileCall({ phone }: { phone: string }) {
+  return (
+    <TrackedLink href={`tel:${phone}`} event="call_click" className="mobile-call">
+      <Phone size={19} aria-hidden="true" />
+      Call
+    </TrackedLink>
+  );
+}
+
 export function MobileContact({
-  phone,
   whatsapp,
   email,
   instagram,
 }: {
-  phone: string;
   whatsapp?: string;
   email: string;
   instagram?: string;
@@ -669,7 +676,6 @@ export function MobileContact({
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, []);
   const channels = [
-    { icon: "phone", label: "Call", href: "tel:" + phone, event: "call_click" },
     {
       icon: "whatsapp",
       label: "WhatsApp",
