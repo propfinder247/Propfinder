@@ -1,3 +1,4 @@
+import { contactIcons } from "./contact-icons";
 import { branches } from "./google-reviews";
 import { Landmark } from "./landmark";
 import Image from "next/image";
@@ -316,6 +317,19 @@ export async function Footer() {
   const socials = Object.entries(fields(setting.social)).flatMap(
     ([label, url]) => (safeUrl(url) ? [[label, safeUrl(url)!]] : []),
   );
+  const contact = await getCompanyContact();
+  const profile = (name: string) =>
+    socials.find(([label]) => label.toLowerCase() === name)?.[1];
+  const channels = [
+    ["Call", "tel:" + companyPhone, "phone"],
+    ["WhatsApp", contact.whatsapp ?? "https://wa.me/" + companyPhone.slice(1), "whatsapp"],
+    ["Email", "mailto:" + companyEmail, "envelope"],
+    ["Instagram", contact.instagram ?? profile("instagram"), "instagram"],
+    ["LinkedIn", profile("linkedin"), "linkedin"],
+    ["YouTube", profile("youtube"), "youtube"],
+  ] as const;
+  const otherProfiles = socials.filter(([name]) =>
+    !channels.some(([label]) => name.toLowerCase() === label.toLowerCase()));
   return (
     <footer className="footer" id="footer">
       <div className="shell">
@@ -329,13 +343,37 @@ export async function Footer() {
             <TrackedLink href={"mailto:" + companyEmail} event="email_click">
               <Mail size={17}/> {companyEmail}
             </TrackedLink>
-            {socials.length > 0 && (
-              <div className="social">
-                {socials.map(([label, url]) => (
-                  <a key={label} href={url}>{label}<ArrowUpRight size={14}/></a>
-                ))}
-              </div>
-            )}
+            <nav className="footer-channels" aria-label="Contact and social media">
+              {channels.map(([label, href, icon]) => {
+                const symbol = icon === "linkedin" ? (
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <circle cx="5" cy="5" r="2.2"/>
+                    <path d="M3 9h4v12H3zM10 9h4v1.6C16 7.4 22 8 22 14v7h-4v-7c0-3-4-3-4 0v7h-4z"/>
+                  </svg>
+                ) : icon === "youtube" ? (
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <rect x="1" y="5" width="22" height="14" rx="4"/>
+                    <path d="M10 8.5v7l6-3.5Z" fill="#e00"/>
+                  </svg>
+                ) : (
+                  <svg viewBox={contactIcons[icon].viewBox} fill="currentColor" aria-hidden="true">
+                    <path d={contactIcons[icon].path}/>
+                  </svg>
+                );
+                return href ? (
+                  <a key={icon} data-icon={icon} aria-label={label} title={label} href={href}
+                    target={href.startsWith("https:") ? "_blank" : undefined} rel="noopener noreferrer">
+                    {symbol}
+                  </a>
+                ) : (
+                  <span key={icon} data-icon={icon} role="link" aria-disabled="true"
+                    title={label + " unavailable"} aria-label={label + " unavailable"}>{symbol}</span>
+                );
+              })}
+            </nav>
+            {otherProfiles.map(([label, url]) => (
+              <a key={label} href={url}>{label}<ArrowUpRight size={14}/></a>
+            ))}
           </div>
           <nav aria-label="Company">
             <h3>PropFinder</h3>

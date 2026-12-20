@@ -1,7 +1,7 @@
 import { MapPin } from "lucide-react";
 
 const landmarks = {
-  bangalore: (
+  karnataka: (
     <>
       <path d="M13 72V48h94v24M10 48h100M15 43h90v5M42 72V38h36v34M39 38h42l-21-9zM47 33v-5h26v5M50 28q0-10 10-14 10 4 10 14M60 14V7M38 72h44M42 68h36M42 43h36"/>
       {[22,98].map(x => <path key={x} transform={`translate(${x} 0)`} d="M-6 43v-6h12v6M-5 37q0-6 5-8 5 2 5 8M0 29v-4"/>)}

@@ -1,3 +1,4 @@
+import { branches as offices } from "./google-reviews";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Building2, MapPin, CalendarDays, Headset, House, MessagesSquare } from "lucide-react";
@@ -112,18 +113,28 @@ export async function ContentCards({
   );
 }
 
-export async function Branches() {
+export async function Branches({ directory = false }: { directory?: boolean }) {
   const locations = await visibleLocations();
-  const branches = locations.filter(
-    (place) => place.address || place.phone || place.whatsapp,
+  const branches = locations.filter(place =>
+    place.address || place.phone || place.whatsapp ||
+    (directory && offices.some(office => office.slug === place.slug))
   );
   return branches.length ? (
     <div className="content-grid">
-      {branches.map((branch) => (
+      {branches.map((branch) => {
+        const office = offices.find(item => item.slug === branch.slug);
+        const address = branch.address || office?.address;
+        return (
         <article className="content-card" key={branch.slug}>
-          <MapPin />
-          <h3>{branch.name}</h3>
-          {branch.address && <address>{branch.address}</address>}
+          <div className="office-pin"><MapPin size={24} />{office?.state}</div>
+          <h3>{office?.city ?? branch.name}</h3>
+          {address && <address>{address}</address>}
+          {office && (
+            <a className="office-map" href={office.url} target="_blank" rel="noopener noreferrer"
+              aria-label={`View ${office.city} office on Google Maps`}>
+              View on Google Maps <ArrowUpRight size={17}/>
+            </a>
+          )}
           <div className="branch-actions">
             {branch.phone && (
               <TrackedLink
@@ -145,7 +156,8 @@ export async function Branches() {
             )}
           </div>
         </article>
-      ))}
+        );
+      })}
     </div>
   ) : (
     <p className="empty-inline">{emptyMessages.Branches}</p>

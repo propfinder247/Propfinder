@@ -45,7 +45,10 @@ export default async function Home({
   ]);
   const cities = locations.filter((place) => !place.parent);
   const activeCities = cities.filter((place) => !place.upcoming);
-  const city = activeCities.find((place) => place.slug === get(query, "city"));
+  const selectedMarket = get(query, "city");
+  const city = activeCities.find((place) =>
+    place.slug === (selectedMarket === "bangalore" ? "karnataka" : selectedMarket),
+  );
   const cityProjects = filterProjects(
     projects,
     { location: city?.slug },
@@ -131,9 +134,9 @@ export default async function Home({
             }}
             action="View all"
           />
-          <nav className="home-city-filters" aria-label="Filter top projects by city">
+          <nav className="home-city-filters" aria-label="Filter top projects by location">
             <Link href="/#featured" aria-current={!city ? "true" : undefined}>
-              All cities
+              All locations
             </Link>
             {activeCities.map((place) => (
               <Link

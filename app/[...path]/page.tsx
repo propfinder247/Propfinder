@@ -1,3 +1,4 @@
+import { AboutPropFinder } from "@/components/about";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cache } from "react";
@@ -6,7 +7,7 @@ import { EnquiryReceipt, Journey } from "@/components/client";
 import { Branches, ContentCards, QuickEnquiry } from "@/components/content";
 import { Listing, PageHero } from "@/components/listing";
 import { ProjectDetails } from "@/components/project";
-import { SectionHead } from "@/components/site";
+import { Breadcrumbs } from "@/components/site";
 import { ContactLinks } from "@/components/contact-links";
 import { catalogue, content, fields, safeUrl } from "@/lib/data";
 import { locationPath } from "@/lib/catalog";
@@ -87,6 +88,8 @@ export async function generateMetadata({
         ? detail.seoDescription
         : typeof editorial.description === "string"
           ? editorial.description
+          : staticPage === "about-us"
+            ? "Meet PropFinder, a real estate advisory with 15+ years of experience, offices in Bengaluru, Chennai and Coimbatore, and plans to expand across India."
           : location?.upcoming
             ? `Register to hear when PropFinder launches in ${location.name}.`
             : `${title}. Explore property information and enquiries with PropFinder.`;
@@ -183,7 +186,7 @@ export default async function PublicPage({ params, searchParams }: Props) {
   return (
     <>
       <Journey />
-      <PageHero title={title} crumbs={crumbs} />
+      {staticPage !== "about-us" && staticPage !== "contact-us" && <PageHero title={title} crumbs={crumbs} />}
       {article ? (
         <article className="shell section rich">
           {typeof articles.body === "string" ? (
@@ -207,23 +210,24 @@ export default async function PublicPage({ params, searchParams }: Props) {
       )}
       {staticPage === "about-us" && (
         <>
-          <section className="shell section rich">
-            <h2>Real estate advisory across cities</h2>
-            <p>
-              PropFinder helps buyers and investors explore apartments, villas,
-              plots and commercial property. Compare locations, shortlist
-              projects and speak with the team responsible for your area.
-            </p>
-          </section>
+          <AboutPropFinder />
           <QuickEnquiry />
         </>
       )}
       {staticPage === "contact-us" && (
         <>
-          <section className="shell section" id="branches">
-            <SectionHead title="Our Branches" />
-            <ContactLinks onContactPage />
-            <Branches />
+          <div className="contact-intro">
+            <div className="shell">
+              <Breadcrumbs items={crumbs} />
+              <h1>Contact <em>PropFinder</em></h1>
+              <p>Speak with our team about a property, a site visit or your next move.</p>
+              <ContactLinks onContactPage />
+            </div>
+          </div>
+          <section className="shell office-directory" id="branches">
+            <p className="faq-label">Visit us</p>
+            <h2>Our Branches</h2>
+            <Branches directory />
           </section>
           <QuickEnquiry />
         </>

@@ -12,6 +12,8 @@ import { csvCell, enquirySchema } from "../lib/lead";
 import { hashPassword, verifyPassword } from "../lib/password";
 
 test("regional filtering includes children and keeps other cities out", () => {
+  assert.equal(locationPath(locations.find(item => item.slug === "bangalore")!), "/karnataka/bangalore");
+  assert.equal(filterProjects(demonstrationProjects, { location: "karnataka" }, locations).length, 3);
   assert.equal(
     filterProjects(demonstrationProjects, { location: "tamil-nadu" }, locations)
       .length,

@@ -2,6 +2,13 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   devIndicators: false, // Keep mobile quick actions unobstructed.
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  async redirects() {
+    return [{
+      source: "/bangalore/:path*",
+      destination: "/karnataka/bangalore/:path*",
+      permanent: true,
+    }];
+  },
   async headers() {
     return [
       {

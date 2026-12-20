@@ -1,9 +1,9 @@
 import { ArrowUpRight, MapPin, Star } from "lucide-react";
 
 export const branches = [
-  { city: "Chennai", address: "Prince Info City I, Perungudi", rating: 5, id: "ChIJ6T_krqhdUjoREWgGX_p5wRw", url: "https://share.google/dr5zm4AbacREOfRvX" },
-  { city: "Bengaluru", address: "Kiran Arcade, HSR Layout", rating: 4.6, id: "ChIJga664hsVrjsRp8pReKLbphs", url: "https://share.google/PznHRkuitrH7ZtkAQ" },
-  { city: "Coimbatore", address: "Opposite Coimbatore Golf Club", rating: 4.9, id: "ChIJUcSoM0xbqDsRcTIHjUCiDSM", url: "https://share.google/1grI0NH63vLLIRGoP" },
+  { slug: "chennai", state: "Tamil Nadu", city: "Chennai", address: "Prince Info City I, Perungudi", rating: 5, id: "ChIJ6T_krqhdUjoREWgGX_p5wRw", url: "https://share.google/dr5zm4AbacREOfRvX" },
+  { slug: "bangalore", state: "Karnataka", city: "Bengaluru", address: "Kiran Arcade, HSR Layout", rating: 4.6, id: "ChIJga664hsVrjsRp8pReKLbphs", url: "https://share.google/PznHRkuitrH7ZtkAQ" },
+  { slug: "coimbatore", state: "Tamil Nadu", city: "Coimbatore", address: "Opposite Coimbatore Golf Club", rating: 4.9, id: "ChIJUcSoM0xbqDsRcTIHjUCiDSM", url: "https://share.google/1grI0NH63vLLIRGoP" },
 ];
 
 type Review = {

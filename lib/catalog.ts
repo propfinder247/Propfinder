@@ -32,7 +32,8 @@ export const statuses = [
   "Not Interested",
 ];
 export const locations = [
-  { slug: "bangalore", name: "Bangalore", team: "Bangalore sales" },
+  { slug: "karnataka", name: "Karnataka", team: "Bangalore sales" },
+  { slug: "bangalore", name: "Bangalore", parent: "karnataka", team: "Bangalore sales" },
   { slug: "tamil-nadu", name: "Tamil Nadu", team: "Tamil Nadu sales" },
   {
     slug: "chennai",
@@ -64,7 +65,7 @@ export const locations = [
   active: true,
   parent: null,
   upcoming: false,
-  image: `/images/city-${index === 2 ? 1 : index}.webp`,
+  image: `/images/city-${[0, 0, 1, 1, 3, 4, 5, 6, 7][index]}.webp`,
   phone: null,
   whatsapp: null,
   address: null,

@@ -1,3 +1,4 @@
+import { ArrowUpRight, CalendarDays, Mail, MessageCircle, Phone } from "lucide-react";
 import Link from "next/link";
 import { contactIcons } from "./contact-icons";
 import { whatsappLink } from "@/lib/catalog";
@@ -74,22 +75,28 @@ export async function ContactLinks({
       event: "instagram_click",
     },
   ] as const;
-  const missing = channels
-    .filter((channel) => !channel.href)
-    .map((channel) => channel.label);
+  if (onContactPage) {
+    return (
+      <nav className="office-contact" id="contact-channels" aria-label="Contact PropFinder">
+        {channels.map(({ label, icon, href, event }) => {
+          if (!href) return null;
+          const Icon = icon === "phone" ? Phone : icon === "envelope" ? Mail : MessageCircle;
+          return (
+            <TrackedLink key={icon} href={href} event={event}>
+              <Icon size={21} aria-hidden/>
+              <span><small>{label}</small>
+                {icon === "phone" ? companyPhone : icon === "envelope" ? companyEmail : "Open " + label}
+              </span>
+            </TrackedLink>
+          );
+        })}
+        <Link href="#enquiry"><CalendarDays size={21}/><span><small>Prefer a callback?</small>Request a call</span><ArrowUpRight size={17}/></Link>
+      </nav>
+    );
+  }
   return (
-    <div
-      id={onContactPage ? "contact-channels" : undefined}
-      className={onContactPage ? "contact-links-panel" : "contact-strip"}
-    >
-      <nav
-        className={onContactPage ? "contact-links" : "shell contact-links"}
-        aria-label={
-          onContactPage
-            ? "Contact the Bangalore office"
-            : "Company contact links"
-        }
-      >
+    <div className="contact-strip">
+      <nav className="shell contact-links" aria-label="Company contact links">
         {channels.map(({ label, icon, href, event }) => {
           const artwork = contactIcons[icon];
           const caption = (
@@ -98,7 +105,7 @@ export async function ContactLinks({
                 className={`contact-icon contact-icon-${icon}`}
                 aria-hidden="true"
               >
-                {!onContactPage && icon === "envelope" ? (
+                {icon === "envelope" ? (
                   <svg width="34" height="34" viewBox="0 -6 44 44" focusable="false">
                     <g className="gmail-envelope">
                       <path className="mail-flap" fill="#ea4335" d="M10 15V3l12 9 12-9v12l-12 9Z"/>
@@ -113,7 +120,7 @@ export async function ContactLinks({
                       <path fill="#c5221f" d="M0 4.5v3L10 15V3L7.2 0.9A4.5 4.5 0 0 0 0 4.5Z"/>
                     </g>
                   </svg>
-                ) : !onContactPage && icon === "instagram" ? (
+                ) : icon === "instagram" ? (
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
                     <rect x="2.5" y="2.5" width="19" height="19" rx="5.6"/>
                     <circle className="camera-lens" cx="12" cy="12" r="4.6"/>
@@ -134,10 +141,6 @@ export async function ContactLinks({
             <TrackedLink key={label} href={href} event={event}>
               {caption}
             </TrackedLink>
-          ) : onContactPage ? (
-            <span key={label} aria-disabled="true">
-              {caption}
-            </span>
           ) : (
             <Link
               key={label}
@@ -149,12 +152,6 @@ export async function ContactLinks({
           );
         })}
       </nav>
-      {onContactPage && missing.length > 0 && (
-        <p>
-          {missing.join(" and ")} contact details are pending. You can reach us
-          by phone or email.
-        </p>
-      )}
     </div>
   );
 }
