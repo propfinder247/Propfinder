@@ -8,7 +8,7 @@ import {
   ArrowUpRight, ArrowUp, Phone, Mail, Headset, Map, Gem, Building,
   Building2,
   ChevronDown,
-  Compass,
+  FilePenLine,
   House,
   MapPin,
   Menu,
@@ -22,6 +22,7 @@ import { projectVisual } from "@/lib/project-media";
 import {
   Consent,
   Favourite,
+  FooterVisibility,
   LocationSelect,
   MobileCall,
   MobileContact,
@@ -167,13 +168,7 @@ export function SectionHead({
     </div>
   );
 }
-export function LocationCard({
-  place,
-  count,
-}: {
-  place: Location;
-  count: number;
-}) {
+export function LocationCard({ place }: { place: Location }) {
   return (
     <Link href={locationPath(place)} className="market-card">
       <Landmark slug={place.slug} />
@@ -181,7 +176,7 @@ export function LocationCard({
       {place.upcoming ? (
         <span className="market-soon">Coming Soon</span>
       ) : (
-        <span>{count ? count + (count === 1 ? " project" : " projects") : "View location"} <ArrowUpRight size={15}/></span>
+        <span>View location <ArrowUpRight size={15}/></span>
       )}
     </Link>
   );
@@ -196,9 +191,9 @@ export function ProjectCard({
   branch?: Location;
 }) {
   const href = locationPath(place) + "/" + project.slug;
-  const visual = projectVisual(project, place);
+  const visual = projectVisual(project);
   const whatsapp = whatsappLink(
-    place.whatsapp ?? branch?.whatsapp,
+    place.whatsapp ?? branch?.whatsapp ?? companyPhone,
     place.name,
     project.name,
   );
@@ -325,13 +320,14 @@ export async function Footer() {
     ["WhatsApp", contact.whatsapp ?? "https://wa.me/" + companyPhone.slice(1), "whatsapp"],
     ["Email", "mailto:" + companyEmail, "envelope"],
     ["Instagram", contact.instagram ?? profile("instagram"), "instagram"],
-    ["LinkedIn", profile("linkedin"), "linkedin"],
-    ["YouTube", profile("youtube"), "youtube"],
+    ["LinkedIn", profile("linkedin") ?? "https://www.linkedin.com/company/propfinder-blr/home/", "linkedin"],
+    ["YouTube", profile("youtube") ?? "https://www.youtube.com/@PropfinderYT/", "youtube"],
   ] as const;
   const otherProfiles = socials.filter(([name]) =>
     !channels.some(([label]) => name.toLowerCase() === label.toLowerCase()));
   return (
     <footer className="footer" id="footer">
+      <FooterVisibility />
       <div className="shell">
         <div className="footer-grid">
           <div className="footer-identity">
@@ -354,6 +350,17 @@ export async function Footer() {
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <rect x="1" y="5" width="22" height="14" rx="4"/>
                     <path d="M10 8.5v7l6-3.5Z" fill="#e00"/>
+                  </svg>
+                ) : icon === "envelope" ? (
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <rect x="1" y="5" width="22" height="15" rx="2"/>
+                    <path className="footer-flap" d="M1 6 12 14 23 6" stroke="#da4036" strokeWidth="2" strokeLinejoin="round"/>
+                  </svg>
+                ) : icon === "instagram" ? (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                    <rect x="2" y="2" width="20" height="20" rx="6"/>
+                    <circle className="footer-lens" cx="12" cy="12" r="4.6"/>
+                    <circle cx="18" cy="6" r="1.3" fill="currentColor" stroke="none"/>
                   </svg>
                 ) : (
                   <svg viewBox={contactIcons[icon].viewBox} fill="currentColor" aria-hidden="true">
@@ -460,7 +467,7 @@ export async function MobileBar({
   project?: Project;
 }) {
   const whatsapp = whatsappLink(
-    place?.whatsapp,
+    place?.whatsapp ?? (place ? companyPhone : undefined),
     place?.name ?? "",
     project?.name,
   );
@@ -487,12 +494,12 @@ export async function MobileBar({
       />
       {project ? (
         <a href="#enquiry">
-          <Compass size={19} />
+          <FilePenLine size={22} aria-hidden />
           Enquire Now
         </a>
       ) : (
         <Link href="/contact-us#enquiry">
-          <Compass size={19} />
+          <FilePenLine size={22} aria-hidden />
           Enquire
         </Link>
       )}

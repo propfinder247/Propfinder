@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { contactIcons } from "./contact-icons";
+import { ContactSymbol } from "./contact-symbol";
 import {
-  ArrowUpRight,
-  Compass, MapPin, Building2, IndianRupee, BedDouble, Mail, UserRound,
+  ArrowUpRight, Check, ChevronDown,
+  FilePenLine, MessageCircleMore, MapPin, Building2, IndianRupee, BedDouble, Mail, UserRound,
   Heart,
   House,
   MessageCircle,
@@ -159,6 +159,90 @@ export function LocationSelect({ locations }: { locations: Place[] }) {
   );
 }
 
+function SearchLocation({ locations, selected, onSelect }: {
+  locations: Place[];
+  selected: string;
+  onSelect: (slug: string) => void;
+}) {
+  const root = useRef<HTMLDetailsElement>(null);
+  const current = locations.find(place => place.slug === selected);
+  const [expanded, setExpanded] = useState("");
+
+
+  useEffect(() => {
+    const dismiss = (event: PointerEvent) => {
+      if (root.current && !root.current.contains(event.target as Node)) root.current.open = false;
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, []);
+
+  function option(place?: Place, label = place?.name ?? "All locations") {
+    const active = current?.slug === place?.slug;
+    return (
+      <button key={place?.slug ?? "all"} type="button" aria-pressed={active}
+        onClick={() => {
+          onSelect(place?.slug ?? "");
+          if (root.current) {
+            root.current.open = false;
+            root.current.querySelector("summary")?.focus();
+          }
+        }}>
+        {label}
+        {place?.upcoming && <small>Coming soon</small>}
+        {active && <Check size={16}/>}
+      </button>
+    );
+  }
+
+  return (
+    <details className="search-location" ref={root}
+      onToggle={event => {
+        const menu = event.currentTarget;
+        if (menu.open) {
+          menu.querySelector(".city-picker")?.scrollIntoView({ block: "nearest" });
+        }
+      }}
+      onBlur={event => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+      }}
+      onKeyDown={event => {
+        if (event.key === "Escape") {
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector("summary")?.focus();
+        }
+      }}>
+      <summary onClick={() => {
+        setExpanded(current?.parent ?? current?.slug ?? "");
+      }}>
+        <span><MapPin size={20}/> Location</span>
+        <span>{current?.name ?? "Select location"}<ChevronDown size={16}/></span>
+      </summary>
+      <input type="hidden" name="location" value={current?.slug ?? ""}/>
+      <div className="city-picker">
+        {option()}
+        {locations.filter(place => !place.parent).map(place => {
+          const cities = locations.filter(city => city.parent === place.slug);
+          if (!cities.length) return option(place);
+          const open = expanded === place.slug;
+          return (
+            <div key={place.slug}>
+              <button type="button" aria-expanded={open}
+                onClick={() => setExpanded(open ? "" : place.slug)}>
+                {place.name}<ChevronDown size={16}/>
+              </button>
+              {open && <div className="city-options">
+                {option(place, "All of " + place.name)}
+                {cities.map(city => option(city))}
+              </div>}
+            </div>
+          );
+        })}
+      </div>
+    </details>
+  );
+}
+
 export function HeroSearch({ locations, configurations }: { locations: Place[]; configurations: string[] }) {
   const router = useRouter();
   const preferred = usePreferredLocation();
@@ -186,25 +270,8 @@ export function HeroSearch({ locations, configurations }: { locations: Place[]; 
         );
       }}
     >
-      <label>
-        <span><MapPin/> Location</span>
-        <select
-          name="location"
-          value={
-            locations.some((place) => place.slug === selected) ? selected : ""
-          }
-          onChange={(event) =>
-            setChoice({ slug: event.target.value, preferred })
-          }
-        >
-          <option value="">Select location</option>
-          {locations.map((place) => (
-            <option value={place.slug} key={place.slug}>
-              {place.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <SearchLocation locations={locations} selected={selected}
+        onSelect={slug => setChoice({ slug, preferred })} />
       <label>
         <span><Building2/> Property Type</span>
         <select name="type">
@@ -497,21 +564,23 @@ export function GlobalMobileBar({
   const whatsapp = whatsappLink(branch?.whatsapp, branch?.name ?? "");
   const phone = branch?.phone ?? fallbackPhone;
   const chat = whatsapp ?? contact.whatsapp;
+  const pathname = usePathname();
+  const searching = pathname === "/properties" || branches.some(place => locationPath(place) === pathname);
   return (
     <div className="global-mobile">
       <nav className="mobile-bar" aria-label="Quick actions">
-        <Link href="/">
-          <House size={19} />
+        <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>
+          <House size={22} aria-hidden />
           Home
         </Link>
-        <PropertyLink places={branches}>
-          <Search size={19} />
+        <PropertyLink places={branches} className={searching ? "nav-selected" : undefined}>
+          <Search size={22} aria-hidden />
           Search
         </PropertyLink>
         <MobileCall phone={phone} />
         {chat ? <TrackedLink href={chat} event="whatsapp_click"><MessageCircle size={19}/>WhatsApp</TrackedLink> : <MobileContact {...contact} />}
-        <Link href="/contact-us#enquiry">
-          <Compass size={19} />
+        <Link href="/contact-us#enquiry" className={pathname === "/contact-us" ? "nav-selected" : undefined}>
+          <FilePenLine size={22} aria-hidden />
           Enquire
         </Link>
       </nav>
@@ -646,7 +715,7 @@ function readAttribution() {
 export function MobileCall({ phone }: { phone: string }) {
   return (
     <TrackedLink href={`tel:${phone}`} event="call_click" className="mobile-call">
-      <Phone size={19} aria-hidden="true" />
+      <span className="call-disc"><Phone size={22} fill="currentColor" aria-hidden /></span>
       Call
     </TrackedLink>
   );
@@ -707,7 +776,7 @@ export function MobileContact({
       }}
     >
       <summary>
-        <MessageCircle size={19} aria-hidden="true" />
+        <MessageCircleMore size={22} aria-hidden />
         Contact
       </summary>
       <div
@@ -724,22 +793,9 @@ export function MobileContact({
         }}
       >
         {channels.map(({ icon, label, href, event }) => {
-          const artwork = contactIcons[icon];
           const caption = (
             <>
-              <span
-                className={`contact-icon contact-icon-${icon}`}
-                aria-hidden="true"
-              >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox={artwork.viewBox}
-                  fill="currentColor"
-                >
-                  <path d={artwork.path} />
-                </svg>
-              </span>
+              <ContactSymbol icon={icon} />
               {label}
             </>
           );
@@ -760,4 +816,21 @@ export function MobileContact({
       </div>
     </details>
   );
+}
+
+export function FooterVisibility() {
+  const marker = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const footer = marker.current?.closest("footer");
+    if (!footer) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      footer.toggleAttribute("data-visible", entry.isIntersecting);
+    });
+    observer.observe(footer);
+    return () => {
+      observer.disconnect();
+      footer.removeAttribute("data-visible");
+    };
+  }, []);
+  return <span ref={marker} hidden />;
 }

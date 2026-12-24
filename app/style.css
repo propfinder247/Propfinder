@@ -1107,18 +1107,45 @@ textarea {
     font-size: 0.75rem;
     font-weight: 700;
   }
-  .mobile-bar > a:last-child {
-    background: var(--raised);
-    color: var(--brand);
-    border-radius: 8px;
+  .mobile-bar {
+    --mobile-nav-height:68px;
+    gap:2px;
+    align-items:center;
+    border-radius:20px 20px 0 0;
+    box-shadow:0 -6px 24px #062f2712;
   }
-  .mobile-bar > .mobile-call {
-    flex: 1.3;
-    background: var(--brand);
-    color: var(--paper);
-    border-radius: 8px;
-    font-size: 0.85rem;
+  .mobile-bar > a,.mobile-bar .mobile-contact > summary {
+    position:relative;
+    min-height:56px;
+    gap:5px;
+    color:var(--muted);
+    font-size:clamp(11px,2.95vw,12px);
+    line-height:1.25;
+    border-radius:14px;
+    transition:background .2s,color .2s;
   }
+  .mobile-bar > a > svg,.mobile-contact > summary > svg {
+    width:22px;height:22px;stroke-width:1.85;
+  }
+  .mobile-bar > a:is([aria-current],.nav-selected),
+  .mobile-bar .mobile-contact[open] > summary {
+    color:var(--brand);
+    background:var(--raised);
+    font-weight:800;
+  }
+  .mobile-bar > a:is([aria-current],.nav-selected) > svg {stroke-width:2.3}
+  .mobile-bar > .mobile-call {color:var(--brand);font-weight:800;gap:3px}
+  .call-disc {
+    display:grid;place-items:center;
+    width:50px;height:50px;margin-top:-20px;
+    border-radius:50%;
+    color:white;background:#075744;
+    border:2px solid #f1ce8f;
+    box-shadow:0 0 0 4px var(--surface),0 4px 12px #002f262b;
+    transition:transform .2s;
+  }
+  .mobile-bar > a:active > svg,.mobile-contact summary:active > svg,.mobile-call:active .call-disc {transform:scale(.9)}
+  .mobile-bar .mobile-contact-options {bottom:calc(100% + 20px)}
   body:has(.project-mobile) .global-mobile {
     display: none;
   }
@@ -1332,6 +1359,7 @@ textarea {
   background: var(--paper);
   border-radius: 8px;
 }
+body:has(#footer[data-visible]) .contact-strip {display:none}
 .contact-strip {
   position: fixed;
   z-index: 16;
@@ -1634,51 +1662,6 @@ textarea {
   background: var(--brand);
   color: var(--paper);
 }
-.loan-calculator {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.23fr) minmax(180px, 0.65fr);
-  align-items: center;
-  gap: clamp(16px, 3vw, 36px);
-  padding: clamp(20px, 4vw, 48px);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
-}
-.loan-calculator h2 {
-  margin-block: 9px 5px;
-  font: 400 clamp(1.6rem, 3.5vw, 2.8rem)/1.1 Georgia, serif;
-}
-.loan-calculator svg,
-.loan-result strong {
-  color: var(--brand);
-}
-.loan-fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.loan-fields label:first-child {
-  grid-column: 1 / -1;
-}
-.loan-result {
-  display: grid;
-  gap: 5px;
-  padding: 18px;
-  border-radius: 8px;
-  background: var(--paper);
-  color: var(--muted);
-  font-size: 0.86rem;
-  overflow-wrap: anywhere;
-}
-.loan-result strong {
-  font-size: clamp(1.35rem, 2.25vw, 2rem);
-  line-height: 1.15;
-}
-@media (max-width: 850px) {
-  .loan-calculator {
-    grid-template-columns: 1fr;
-  }
-}
 /* PropFinder residential collection */
 :root { --emerald:#064f40; --champagne:#efc477; }
 html:root[data-theme="light"] {
@@ -1711,13 +1694,13 @@ body, h1,h2,h3,h4,button,select,input,textarea {font-family:"Manrope Variable",s
 .search-wrap {position:relative;margin-top:-57px}
 .finder {display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:center;background:var(--surface);padding:26px 24px;border-radius:18px;box-shadow:0 12px 36px #072f2417,0 1px 3px #102d2310}
 .finder label {padding-inline:clamp(12px,1.6vw,28px);min-width:0;display:grid;gap:6px}
-.finder label+label {border-left:1px solid var(--line)}
+.finder > label {border-left:1px solid var(--line)}
 .finder label span {display:flex;align-items:center;gap:9px;font-size:15px;font-weight:800}
 .finder svg {width:20px;height:20px}
 .finder label svg {color:var(--gold)}
 .finder select {width:100%;min-width:0;padding:0 0 0 25px;border:none;min-height:27px;background:transparent;color:var(--muted);font-size:14px;font-weight:500;cursor:pointer}
 .finder option {background:var(--surface)}
-.finder button {min-height:58px;padding-inline:25px}
+.finder > button {min-height:58px;padding-inline:25px}
 #locations {padding-block:58px 72px}
 .section-head h2 {font:800 clamp(27px,2.55vw,42px)/1.2 "Manrope Variable",sans-serif;letter-spacing:-.04em}
 .location-card,.project-card {border-radius:16px}
@@ -1737,14 +1720,14 @@ main:has(.residence) > .section:has(> .empty-inline),main:has(.residence) > .tin
  .finder label {padding-inline:10px}
  .finder label span {font-size:13px;gap:5px}
  .finder select {padding:0}
- .finder button {padding-inline:12px;font-size:13px}
+ .finder > button {padding-inline:12px;font-size:13px}
  .collection {grid-template-columns:repeat(3,1fr)}
 }
 @media(max-width:900px){
  .shell {width:91%}
  .finder {grid-template-columns:1fr 1fr;gap:16px 0}
  .finder label:nth-child(odd){border:0}
- .finder button {grid-column:1/-1;min-height:48px;font-size:15px}
+ .finder > button {grid-column:1/-1;min-height:48px;font-size:15px}
  .welcome {padding-block:62px 100px}
  .location-grid {grid-template-columns:repeat(3,1fr)}
  .residence:after {background:linear-gradient(90deg,#03231fdb,#00191336)}
@@ -2094,6 +2077,22 @@ main:has(.residence) > .section:has(> .empty-inline),main:has(.residence) > .tin
 .advisor-heading h3 {font:800 clamp(22px,1.8vw,28px)/1.2 "Manrope Variable",sans-serif;letter-spacing:-.035em}
 .enquiry-layout .enquiry {gap:16px 18px}
 .enquiry label {min-width:0}
+.detail-aside {
+  container-type: inline-size;
+}
+@container (width < 28rem) {
+  .detail-aside .enquiry {
+    grid-template-columns: 1fr;
+    row-gap: 16px;
+  }
+}
+@media (max-height: 950px) {
+  .detail-aside { position: static; }
+}
+.detail-aside .enquiry .check input {
+  flex: none;
+  margin-top: 4px;
+}
 .enquiry .field-title {display:flex;align-items:center;gap:7px;font-weight:750}
 .enquiry .field-title svg {width:17px;height:17px;stroke-width:1.8;color:var(--brand)}
 .field-title .muted {font-weight:500;font-size:13px}
@@ -2356,3 +2355,129 @@ body:has(.residence) .desktop-nav>a:first-child:after,
  .footer-channels {margin-top:0;gap:8px;padding-block:6px}
  .footer-channels a::after {content:"";position:absolute;inset:-8px -4px}
 }
+.mobile-contact-options .contact-icon {
+  width:38px;height:38px;border-radius:50%;color:white;
+}
+.mobile-contact-options .contact-icon-whatsapp {background:#20c766}
+.mobile-contact-options .contact-icon-whatsapp svg {width:26px;height:26px}
+.mobile-contact-options .contact-icon-envelope {background:white}
+.mobile-contact-options .contact-icon-instagram {
+  background:radial-gradient(circle at 25% 105%,#ffdc80 4%,#fcaf45 20%,#fd1d1d 43%,#c13584 67%,#833ab4 84%,#5851db);
+}
+.mobile-contact-options a:active .contact-icon {transform:scale(.92)}
+.mobile-contact:not([open]) .mobile-contact-options * {animation:none}
+@media(prefers-reduced-motion:no-preference){
+ .mobile-contact[open] .contact-icon-whatsapp svg {animation:contact-ring 10s ease-in-out -.3s infinite}
+ .mobile-contact[open] :is(.gmail-envelope,.mail-flap,.mail-letter) {animation-delay:.7s}
+ .mobile-contact[open] :is(.camera-lens,.camera-wink) {animation-delay:-2.7s}
+}
+/* Keep the insertion caret confined to editable controls. */
+html { caret-color: transparent; }
+input, textarea, [contenteditable]:not([contenteditable="false"]), :read-write {
+  caret-color: auto;
+}
+:where(h1, h2, h3, h4, h5, h6, p, li, address):read-only {
+  cursor: default;
+}
+.search-location {position:relative;min-width:0;padding-inline:clamp(12px,1.6vw,28px)}
+.search-location summary {display:grid;gap:6px;cursor:pointer}
+.search-location summary span,.city-picker button {display:flex;align-items:center;gap:9px}
+.search-location summary span:first-child {font-size:15px;font-weight:800}
+.search-location summary span:first-child svg {color:var(--gold)}
+.search-location summary span:last-child {padding-left:29px;justify-content:space-between;min-height:27px;font-size:14px;color:var(--muted);font-weight:500;gap:2px}
+.search-location summary span:last-child svg,.city-picker button svg {width:16px;height:16px;flex:none;transition:transform .2s}
+.search-location[open] summary span:last-child svg,.city-picker button[aria-expanded=true] svg {transform:rotate(180deg)}
+.search-wrap {z-index:10}
+.city-picker {position:absolute;top:calc(100% + 12px);left:0;z-index:1;width:min(295px,84vw);overflow:auto;max-height:min(360px,40dvh);padding:8px;border-radius:16px;border:1px solid var(--line);background:var(--surface);box-shadow:0 12px 36px #03271e26;overscroll-behavior:contain}
+.city-picker {scroll-margin-bottom:16px}
+@media(max-width:750px){
+ .city-picker {scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+.city-picker button {justify-content:space-between;text-align:left;width:100%;min-height:44px;padding:8px 12px;font-weight:650;font-size:14px;border-radius:9px}
+.city-picker button:hover,.city-picker button[aria-expanded=true] {background:var(--raised);color:var(--brand)}
+.city-picker button[aria-pressed=true] {background:#064f40;color:white}
+.city-picker small {font-size:11px;margin-left:auto}
+.city-options {border-left:2px solid #d6ae65;margin:4px 0 4px 18px;padding-left:7px}
+.city-options button {font-weight:500}
+@media(max-width:1100px){
+ .search-location {padding-inline:10px}
+ .search-location summary span:first-child {font-size:13px;gap:5px}
+ .search-location summary span:last-child {padding-left:0}
+}
+@media(max-width:600px){
+ .search-location {padding-inline:7px}
+ .search-location summary span:first-child {font-size:12px}
+ .search-location summary span:last-child {font-size:13px;min-height:32px}
+}
+.footer-channels .footer-flap {transform-origin:12px 6px}
+.footer-channels .footer-lens {transform-origin:12px 12px}
+.footer-channels [data-icon=envelope] svg {overflow:visible}
+@media (prefers-reduced-motion:no-preference) {
+  #footer[data-visible] .footer-channels :is([data-icon=phone],[data-icon=whatsapp]) svg {
+    animation:contact-ring 10s ease-in-out infinite;
+  }
+  #footer[data-visible] .footer-channels [data-icon=whatsapp] svg {animation-delay:1.25s}
+  #footer[data-visible] .footer-flap {animation:footer-mail 10s ease-in-out infinite}
+  #footer[data-visible] .footer-lens {animation:footer-wink 10s ease-in-out infinite}
+  #footer[data-visible] .footer-channels [data-icon=linkedin] svg {animation:footer-hop 10s ease-in-out infinite}
+  #footer[data-visible] .footer-channels [data-icon=youtube] svg {animation:footer-pulse 10s ease-in-out infinite}
+}
+@keyframes footer-mail {
+  0%,30%,45%,100% {transform:scaleY(1)}
+  35%,40% {transform:scaleY(-.85)}
+}
+@keyframes footer-wink {
+  0%,51%,58%,100% {transform:scaleY(1)}
+  54%,55% {transform:scaleY(.12)}
+}
+@keyframes footer-hop {
+  0%,65%,74%,100% {transform:translateY(0)}
+  69% {transform:translateY(-4px)}
+  72% {transform:translateY(1px)}
+}
+@keyframes footer-pulse {
+  0%,81%,93%,100% {transform:scale(1)}
+  87% {transform:scale(1.32)}
+}
+.emi h2 {font:800 clamp(25px,2.6vw,40px)/1.2 "Manrope Variable",sans-serif;letter-spacing:-.04em;text-align:center;margin-bottom:30px}
+.emi-grid {display:grid;grid-template-columns:3fr 2fr;gap:20px}
+.emi-grid>div {min-width:0;padding:clamp(20px,2.2vw,34px);background:var(--raised);border:1px solid var(--line);border-radius:20px}
+.emi-controls {display:grid;gap:24px}
+.emi-field label,.emi-field>div,.emi-summary dl div {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.emi-field label {font-weight:750;font-size:15px}
+.emi-field label span {display:flex;align-items:center;background:var(--surface);padding:0 12px;border-radius:9px;border:1px solid var(--line);color:var(--brand);gap:6px}
+.emi-field label input {min-height:40px;padding:0;width:5ch;text-align:right;font-weight:750;border:none;font-size:16px}
+.emi-field:first-child label input {width:12ch}
+.emi-field>div {font-weight:650;font-size:12px;color:var(--muted)}
+.emi-field input[type=range] {
+  display:block;appearance:none;border:none;padding:0;cursor:pointer;height:46px;
+  background:linear-gradient(var(--brand),var(--brand)) left center no-repeat,linear-gradient(var(--surface),var(--surface)) center no-repeat;
+}
+.emi-field input::-webkit-slider-thumb {
+  appearance:none;width:38px;height:38px;border-radius:50%;border:2px solid #d4a653;
+  background:white url("/images/propfinder-logo.png") center / 31px auto no-repeat;box-shadow:0 2px 7px #062d2730;cursor:grab;
+}
+.emi-field input::-moz-range-thumb {
+  width:34px;height:34px;border-radius:50%;border:2px solid #d4a653;
+  background:white url("/images/propfinder-logo.png") center / 31px auto no-repeat;box-shadow:0 2px 7px #062d2730;cursor:grab;
+}
+.emi-summary {display:flex;flex-direction:column;gap:20px}
+.emi-summary output {display:grid;gap:4px;text-align:center;background:#064b3e;color:white;padding:18px;border-radius:14px;font-size:14px}
+.emi-summary strong {font-size:clamp(28px,2.4vw,38px);line-height:1.3;color:#ffda96}
+.emi-summary dl div {padding:10px 0;font-size:15px}
+.emi-summary dt {color:var(--muted)}
+.emi-summary dd {font-weight:800}
+.emi-actions {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.emi-actions .button {padding:8px;gap:4px;font-size:14px}
+#emi-info {text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
+@media(max-width:900px){.emi-grid {grid-template-columns:1fr}}
+@media(max-width:500px){
+ .emi-grid {gap:14px}
+ .emi-grid>div {padding:16px}
+ .emi-field label {font-size:13px}
+ .emi-field label span {padding:0 7px}
+ .emi-field:first-child label input {width:11ch}
+ .emi-actions .button {font-size:12px;padding:6px}
+ .emi-summary dl div {font-size:13px}
+ .emi-controls {gap:18px}
+}#emi-explanation {max-width:72ch;margin:22px auto;text-align:center;line-height:1.7}

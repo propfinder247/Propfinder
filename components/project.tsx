@@ -11,6 +11,7 @@ import {
   Phone,
 } from "lucide-react";
 import { locationPath, money, whatsappLink } from "@/lib/catalog";
+import { companyPhone } from "./contact-links";
 import { fields, safeUrl } from "@/lib/data";
 import { projectVisual } from "@/lib/project-media";
 import { Enquiry, Journey, TrackedLink } from "./client";
@@ -43,14 +44,14 @@ export function ProjectDetails({
   const path = locationPath(location) + "/" + project.slug;
   const place = {
     ...location,
-    phone: location.phone ?? parent?.phone ?? null,
-    whatsapp: location.whatsapp ?? parent?.whatsapp ?? null,
+    phone: location.phone ?? parent?.phone ?? companyPhone,
+    whatsapp: location.whatsapp ?? parent?.whatsapp ?? companyPhone,
   };
   const whatsapp = whatsappLink(place.whatsapp, location.name, project.name);
-  const visual = projectVisual(project, location);
+  const visual = projectVisual(project);
   const photos = [
     ...new Set(
-      [visual?.area ? undefined : visual?.src, ...list("gallery")].flatMap(
+      [visual?.illustrative ? undefined : visual?.src, ...list("gallery")].flatMap(
         (value) => {
           const url = safeUrl(value);
           return url ? [url] : [];
@@ -163,7 +164,7 @@ export function ProjectDetails({
                 </div>
               ))}
             </div>
-          ) : visual?.area ? (
+          ) : visual?.illustrative ? (
             <figure>
               <div className="project-media">
                 <Image
@@ -175,8 +176,8 @@ export function ProjectDetails({
                 <span className="project-image-label">{visual.label}</span>
               </div>
               <figcaption className="project-image-credit">
-                Project imagery pending. Photo shows the wider {location.name}{" "}
-                area.
+                This illustration shows the property type only. The actual
+                development may look different.
               </figcaption>
             </figure>
           ) : (

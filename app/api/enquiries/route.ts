@@ -2,6 +2,7 @@ import { after, NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { enquirySchema } from "@/lib/lead";
 import { sendWebhook } from "@/lib/webhook";
+import { notifyCompany } from "@/lib/enquiry-email";
 import { keyed, rateLimit, requestIp, sameOrigin } from "@/lib/security";
 
 const error = (message: string, status: number) =>
@@ -149,6 +150,9 @@ export async function POST(request: NextRequest) {
         { duplicate: true },
         { headers: { "Cache-Control": "no-store" } },
       );
+    after(async () => {
+      await notifyCompany(lead, place.name);
+    });
     const webhook = process.env.CRM_WEBHOOK_URL;
     const secret = process.env.CRM_WEBHOOK_SECRET;
     if (webhook?.startsWith("https://") && secret) {

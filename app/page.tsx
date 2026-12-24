@@ -114,13 +114,7 @@ export default async function Home({
         />
         <div className="location-grid">
           {cities.map((place) => (
-            <LocationCard
-              key={place.slug}
-              place={place}
-              count={
-                filterProjects(projects, { location: place.slug }, locations).length
-              }
-            />
+            <LocationCard key={place.slug} place={place} />
           ))}
         </div>
       </section>

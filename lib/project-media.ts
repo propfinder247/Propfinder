@@ -1,4 +1,4 @@
-import type { Location, Project } from "@prisma/client";
+import type { Project } from "@prisma/client";
 import { safeUrl } from "./data";
 
 type ResearchImage = { source: string; credit: string; label: string };
@@ -8,7 +8,7 @@ type ProjectVisual = {
   label?: string;
   source?: string;
   credit?: string;
-  area?: boolean;
+  illustrative?: boolean;
 };
 
 const researchImages: Record<string, ResearchImage | undefined> = {
@@ -41,11 +41,13 @@ const researchImages: Record<string, ResearchImage | undefined> = {
   },
 };
 
-const areaFallbacks = new Set(["brigade-vaanagaram", "godrej-premium-plots"]);
+const illustrations = new Map([
+  ["brigade-vaanagaram", "apartments"],
+  ["godrej-premium-plots", "plots"],
+]);
 
 export function projectVisual(
   project: Pick<Project, "slug" | "name" | "demo" | "image">,
-  place: Pick<Location, "name" | "image">,
 ): ProjectVisual | undefined {
   const supplied = safeUrl(project.image);
   if (supplied) return { src: supplied, alt: project.name };
@@ -58,13 +60,13 @@ export function projectVisual(
       alt: `${researched.label} of ${project.name}`,
     };
   }
-  const locationImage = safeUrl(place.image);
-  if (locationImage && areaFallbacks.has(project.slug)) {
+  const illustration = illustrations.get(project.slug);
+  if (illustration) {
     return {
-      src: locationImage,
-      alt: `Area photograph of ${place.name}`,
-      label: `${place.name} area photo`,
-      area: true,
+      src: `/images/projects/${illustration}.png`,
+      alt: `AI illustration of residential ${illustration}`,
+      label: "AI illustration",
+      illustrative: true,
     };
   }
 }

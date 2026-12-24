@@ -1,3 +1,4 @@
+export const companyEmail = "info@propfinder.org.in";
 export const types = ["Apartment", "Villa", "Plot", "Commercial", "Luxury"];
 export const budgets = [
   { value: "under-50l", label: "Under ₹50 Lakhs", min: 0, max: 5000000 },

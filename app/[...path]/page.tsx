@@ -1,4 +1,5 @@
 import { AboutPropFinder } from "@/components/about";
+import { companyEmail, companyPhone } from "@/components/contact-links";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cache } from "react";
@@ -234,22 +235,113 @@ export default async function PublicPage({ params, searchParams }: Props) {
       )}
       {staticPage === "privacy-policy" && (
         <article className="shell section rich">
-          <h2>How enquiry data is used</h2>
+          <p>Last updated 23 December 2026</p>
           <p>
-            PropFinder uses your contact details, preferred location and enquiry
-            information to connect you with the appropriate property advisory
-            team and respond to your request.
+            This policy explains how PropFinder handles personal information when
+            you browse property listings, request prices or brochures, arrange a
+            site visit or contact our team. You can browse listings without
+            submitting an enquiry.
           </p>
-          <h2>Analytics preferences</h2>
+          <h2>Information we collect</h2>
           <p>
-            Optional analytics can be enabled or withdrawn in Privacy
-            preferences. Campaign attribution may be stored for your browsing
-            session and attached to an enquiry when you send it.
+            When you enquire, we collect your name, mobile number, preferred
+            location and any budget or email address you provide. We record the
+            project you select, what you requested, the time of your enquiry and
+            its follow-up history. If you call or message us, we also receive
+            the details you choose to share.
           </p>
-          <h2>Privacy requests</h2>
           <p>
-            Use the contact page to ask about access, correction or deletion of
-            your enquiry details.
+            Our website processes technical information such as your IP address
+            to limit repeated submissions and help prevent abuse. We also check
+            for duplicate enquiries.
+          </p>
+          <h2>How we use your enquiry</h2>
+          <p>
+            We use your location and property preferences to route your request
+            to the relevant advisory team. When you agree to be contacted, our
+            team may call, email or message you on WhatsApp to answer questions,
+            share property details or coordinate a visit. You can ask us to stop
+            follow-ups or promotional messages at any time.
+          </p>
+          <h2>Cookies and browser storage</h2>
+          <p>
+            We use browser storage to remember your selected location, saved
+            properties and analytics choice. We also use session storage to
+            show an enquiry confirmation. Clearing site data in your browser
+            can remove these preferences. It does not delete enquiries already
+            sent to our team.
+          </p>
+          <h2>Campaigns and optional analytics</h2>
+          <p>
+            If you arrive through a campaign link, we may keep its source,
+            medium and campaign name during your browsing session and include
+            them with your enquiry. This helps us understand which campaigns
+            generate enquiries, even when optional analytics is off.
+          </p>
+          <p>
+            If you allow analytics, we may measure listing views, searches,
+            contact clicks and completed enquiries. Where enabled, a measurement
+            provider may receive an event identifier, time and confirmation page
+            address. Open <strong>Privacy preferences</strong> in the footer
+            and choose <strong>Decline</strong> to turn off future optional
+            tracking in this browser.
+          </p>
+          <h2>Who receives your information</h2>
+          <p>
+            Our advisory team and service providers who host the website,
+            store data or help manage enquiries may process your information.
+            If we connect a customer relationship management system, it may
+            receive your contact details, property preferences and campaign
+            information so our team can follow up. We may also disclose records
+            when required by law or to investigate misuse of the website.
+          </p>
+          <h2>WhatsApp and external websites</h2>
+          <p>
+            A WhatsApp link may prepare a message with the property name and
+            location. You can edit it before sending. WhatsApp, social networks
+            and other external sites handle information under their own privacy
+            policies when you use their services.
+          </p>
+          <h2>Storage and security</h2>
+          <p>
+            We store enquiry records and follow-up history to manage requests
+            and resolve questions about earlier conversations. How long we
+            retain a record depends on the enquiry, any outstanding dispute and
+            applicable record-keeping requirements. You can ask us about the
+            retention or deletion of your record.
+          </p>
+          <p>
+            We use access controls for enquiry management and encrypted
+            connections for transfers to connected enquiry systems. No online
+            service can guarantee complete security. Please keep passwords,
+            one-time codes, bank details and identity documents out of property
+            enquiries.
+          </p>
+          <h2>Children’s privacy</h2>
+          <p>
+            Our property enquiry service is intended for adults. If you believe
+            a child has shared personal information with us, please contact us
+            so we can review the record and arrange appropriate action.
+          </p>
+          <h2>Your choices and privacy requests</h2>
+          <p>
+            You can ask what information we hold about you, request a copy,
+            correct inaccurate details, request deletion or withdraw consent
+            for future contact. We may need to verify your identity before
+            sharing or changing a record. If we need to retain information,
+            you can ask us to explain why.
+          </p>
+          <h2>Changes to this policy</h2>
+          <p>
+            We will post revisions here and update the date above when our
+            services or information practices change.
+          </p>
+          <h2>Contact us about privacy or complaints</h2>
+          <p>
+            Email <a href={`mailto:${companyEmail}?subject=Privacy%20request`}><u>{companyEmail}</u></a>{" "}
+            or call <a href={`tel:${companyPhone}`}><u>{companyPhone}</u></a>.
+            Include the phone number or email you used to enquire, the approximate
+            date and what you would like us to review.
           </p>
           <Link className="view-all" href="/contact-us">
             Contact PropFinder
